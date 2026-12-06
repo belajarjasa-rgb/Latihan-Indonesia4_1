@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Petualangan Cerdas Bahasa Indonesia - SDN Pakuhaji I</title>
+  <!-- Google Fonts: Fredoka & Nunito untuk tampilan Ramah Anak 3D Cartoon -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti untuk efek kemenangan -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary-blue: #1E88E5;
+      --dark-blue: #1565C0;
+      --sunny-yellow: #FFCA28;
+      --dark-yellow: #F57F17;
+      --fresh-green: #43A047;
+      --dark-green: #2E7D32;
+      --bright-orange: #FB8C00;
+      --dark-orange: #E65100;
+      --bg-sky: #E3F2FD;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #4FC3F7 0%, #81D4FA 45%, #FFF9C4 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-cartoon {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Efek 3D Cartoon Card */
+    .card-3d {
+      background: #FFFFFF;
+      border-radius: 28px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 12px 0 rgba(21, 101, 192, 0.18), 0 20px 35px rgba(0, 0, 0, 0.12);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Tombol 3D Cartoon */
+    .btn-3d {
+      font-family: 'Fredoka', sans-serif;
+      border-radius: 18px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(35%);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #42A5F5 0%, #1E88E5 100%);
+      color: white;
+      box-shadow: 0 6px 0 #1565C0, 0 10px 15px rgba(30, 136, 229, 0.3);
+    }
+
+    .btn-orange {
+      background: linear-gradient(180deg, #FFA726 0%, #FB8C00 100%);
+      color: white;
+      box-shadow: 0 6px 0 #E65100, 0 10px 15px rgba(251, 140, 0, 0.3);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #66BB6A 0%, #43A047 100%);
+      color: white;
+      box-shadow: 0 6px 0 #2E7D32, 0 10px 15px rgba(67, 160, 71, 0.3);
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFEE58 0%, #FFCA28 100%);
+      color: #4E342E;
+      box-shadow: 0 6px 0 #F57F17, 0 10px 15px rgba(255, 202, 40, 0.3);
+    }
+
+    .btn-gray {
+      background: linear-gradient(180deg, #ECEFF1 0%, #CFD8DC 100%);
+      color: #37474F;
+      box-shadow: 0 6px 0 #90A4AE;
+    }
+
+    /* Pilihan Jawaban 3D */
+    .option-card {
+      background: #F8FAFC;
+      border: 3px solid #CBD5E1;
+      border-radius: 20px;
+      box-shadow: 0 5px 0 #CBD5E1;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .option-card:hover {
+      background: #EFF6FF;
+      border-color: #60A5FA;
+      transform: translateY(-2px);
+    }
+
+    .option-card.selected {
+      background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+      border-color: #FB8C00;
+      box-shadow: 0 5px 0 #EF6C00;
+      transform: translateY(-1px);
+    }
+
+    .option-badge {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 14px;
+      background: #E2E8F0;
+      color: #334155;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .option-card.selected .option-badge {
+      background: #FB8C00;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #E65100;
+    }
+
+    /* Animasi mengambang karakter */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.5deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Animasi transisi halaman */
+    .fade-slide-in {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(15px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Navigasi Nomor Soal */
+    .num-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .num-pill.answered {
+      background: #43A047;
+      border-color: #2E7D32;
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #1B5E20;
+    }
+
+    .num-pill.active {
+      background: #FFCA28;
+      border-color: #F57F17;
+      color: #3E2723;
+      transform: scale(1.12);
+      box-shadow: 0 3px 0 #E65100;
+      z-index: 2;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #64B5F6;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Dekorasi Awan Latar Belakang -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-45">
+    <svg class="absolute top-6 left-6 w-36 text-white animate-float" viewBox="0 0 200 100" fill="currentColor">
+      <path d="M45,80 Q20,80 20,60 Q20,42 38,40 Q45,15 75,15 Q105,15 112,38 Q135,35 145,55 Q155,80 125,80 Z"/>
+    </svg>
+    <svg class="absolute top-16 right-8 w-44 text-white animate-float" style="animation-delay: 1.2s;" viewBox="0 0 200 100" fill="currentColor">
+      <path d="M45,80 Q20,80 20,60 Q20,42 38,40 Q45,15 75,15 Q105,15 112,38 Q135,35 145,55 Q155,80 125,80 Z"/>
+    </svg>
+  </div>
+
+  <!-- Top Bar Global (Fullscreen & Suara) -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between">
+    <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3.5 py-1.5 rounded-full shadow-md border-2 border-blue-200">
+      <span class="text-xl">🏫</span>
+      <span class="font-cartoon text-blue-800 text-sm sm:text-base font-bold">SDN Pakuhaji I</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btnToggleSound" onclick="toggleSound()" class="btn-3d btn-yellow px-3.5 py-2 text-sm" title="Aktifkan/Matikan Suara">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden sm:inline" id="soundText">Suara Aktif</span>
+      </button>
+      <button onclick="toggleFullscreen()" class="btn-3d btn-blue px-3.5 py-2 text-sm" title="Layar Penuh">
+        <span>⛶</span>
+        <span>FULLSCREEN</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 py-4 flex flex-col justify-center">
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 1: PEMBUKA (WELCOME & IDENTITAS SISWA)                         -->
+    <!-- ===================================================================== -->
+    <section id="screenWelcome" class="fade-slide-in">
+      <div class="card-3d p-6 sm:p-8 lg:p-10 max-w-4xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <!-- Kolom Kiri: Ilustrasi 3D Cartoon Anak Membaca & Info Sekolah -->
+          <div class="lg:col-span-5 flex flex-col items-center text-center">
+            <div class="inline-block bg-amber-100 border-2 border-amber-400 text-amber-800 font-extrabold px-4 py-1 rounded-full text-xs sm:text-sm mb-3 shadow-sm">
+              ✨ DUNIA LITERASI • SEMESTER GANJIL 2026/2027
+            </div>
+
+            <!-- Ilustrasi SVG Anak SD Membaca Buku di Perpustakaan -->
+            <div class="w-56 h-56 sm:w-64 sm:h-64 animate-float my-1">
+              <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-xl">
+                <circle cx="150" cy="150" r="130" fill="#E1F5FE" stroke="#4FC3F7" stroke-width="6"/>
+                <circle cx="150" cy="150" r="110" fill="#FFF9C4"/>
+                <rect x="65" y="75" width="170" height="12" rx="6" fill="#8D6E63"/>
+                <rect x="75" y="45" width="16" height="30" rx="3" fill="#EF5350"/>
+                <rect x="94" y="40" width="18" height="35" rx="3" fill="#42A5F5"/>
+                <rect x="115" y="48" width="15" height="27" rx="3" fill="#66BB6A"/>
+                <rect x="195" y="43" width="18" height="32" rx="3" fill="#FFA726"/>
+                <rect x="216" y="49" width="14" height="26" rx="3" fill="#AB47BC"/>
+                <path d="M95,235 C95,190 205,190 205,235 Z" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="3"/>
+                <path d="M125,195 L150,225 L175,195 Z" fill="#E53935"/>
+                <circle cx="150" cy="142" r="46" fill="#FFCCBC"/>
+                <path d="M104,138 C102,95 198,95 196,138 C190,115 170,108 150,112 C130,108 110,115 104,138 Z" fill="#3E2723"/>
+                <circle cx="134" cy="142" r="5.5" fill="#212121"/>
+                <circle cx="166" cy="142" r="5.5" fill="#212121"/>
+                <circle cx="136" cy="140" r="2" fill="#FFFFFF"/>
+                <circle cx="168" cy="140" r="2" fill="#FFFFFF"/>
+                <ellipse cx="122" cy="153" rx="7" ry="4" fill="#FF8A80" opacity="0.6"/>
+                <ellipse cx="178" cy="153" rx="7" ry="4" fill="#FF8A80" opacity="0.6"/>
+                <path d="M138,158 Q150,170 162,158" fill="none" stroke="#D84315" stroke-width="4" stroke-linecap="round"/>
+                <path d="M85,205 L150,218 L150,262 L85,248 Z" fill="#42A5F5" stroke="#1565C0" stroke-width="3"/>
+                <path d="M215,205 L150,218 L150,262 L215,248 Z" fill="#64B5F6" stroke="#1565C0" stroke-width="3"/>
+                <path d="M92,200 L150,213 L150,255 L92,242 Z" fill="#FFFFFF"/>
+                <path d="M208,200 L150,213 L150,255 L208,242 Z" fill="#F5F5F5"/>
+                <polygon points="245,120 250,132 263,132 252,140 256,152 245,144 234,152 238,140 227,132 240,132" fill="#FFCA28"/>
+                <polygon points="55,135 58,143 67,143 60,148 62,156 55,151 48,156 50,148 43,143 52,143" fill="#FFCA28"/>
+              </svg>
+            </div>
+
+            <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-3 w-full text-sm text-blue-900 font-bold">
+              <div>📚 Mata Pelajaran: <span class="text-orange-600">Bahasa Indonesia</span></div>
+              <div>🎓 Kelas: <span class="text-green-700">IV (Empat) Sekolah Dasar</span></div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Judul, Form Identitas & Petunjuk -->
+          <div class="lg:col-span-7 flex flex-col">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-blue-700 leading-tight drop-shadow-sm">
+              PETUALANGAN CERDAS <span class="text-orange-500">BAHASA INDONESIA</span>
+            </h1>
+            <p class="text-base sm:text-lg font-extrabold text-green-700 mt-1 mb-5">
+              "ASAH KEMAMPUANMU, JADILAH JUARA BAHASA INDONESIA!"
+            </p>
+
+            <!-- Form Input Siswa -->
+            <div class="bg-sky-50/90 border-2 border-sky-200 rounded-2xl p-5 mb-5 space-y-4">
+              <div>
+                <label for="inputNama" class="block font-cartoon text-blue-900 text-base mb-1.5">
+                  ✏️ NAMA LENGKAP SISWA <span class="text-red-500">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  id="inputNama" 
+                  placeholder="Ketik nama lengkapmu di sini..." 
+                  autocomplete="off"
+                  class="w-full px-4 py-3.5 rounded-xl border-3 border-blue-300 focus:border-orange-500 focus:outline-none text-lg font-bold text-slate-800 bg-white shadow-inner"
+                >
+              </div>
+
+              <div>
+                <label for="selectKelas" class="block font-cartoon text-blue-900 text-base mb-1.5">
+                  🏫 PILIH KELAS <span class="text-red-500">*</span>
+                </label>
+                <select 
+                  id="selectKelas" 
+                  class="w-full px-4 py-3.5 rounded-xl border-3 border-blue-300 focus:border-orange-500 focus:outline-none text-lg font-bold text-slate-800 bg-white shadow-inner cursor-pointer"
+                >
+                  <option value="">-- Pilih Kelas Kamu --</option>
+                  <option value="4A">Kelas 4A</option>
+                  <option value="4B">Kelas 4B</option>
+                  <option value="4C">Kelas 4C</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <!-- Pesan Error Validasi -->
+              <div id="welcomeError" class="hidden bg-red-100 border-2 border-red-400 text-red-700 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                <span>⚠️</span>
+                <span id="welcomeErrorText">Nama dan kelas wajib diisi!</span>
+              </div>
+
+              <button onclick="startGame()" class="btn-3d btn-green w-full py-4 text-xl sm:text-2xl shadow-lg">
+                <span>🚀</span>
+                <span>MULAI PERMAINAN</span>
+              </button>
+            </div>
+
+            <!-- Petunjuk Cara Bermain -->
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+              <h3 class="font-cartoon text-amber-900 text-base mb-2 flex items-center gap-1.5">
+                <span>📖</span> PETUNJUK CARA BERMAIN:
+              </h3>
+              <ul class="text-xs sm:text-sm text-amber-950 font-bold space-y-1.5 list-disc list-inside">
+                <li>Terdapat <strong>40 soal pilihan ganda</strong> yang ditampilkan satu per satu secara acak.</li>
+                <li>Pilih satu jawaban (A, B, C, atau D) yang paling tepat pada setiap soal.</li>
+                <li>Gunakan tombol <strong>SEBELUMNYA</strong>, <strong>SELANJUTNYA</strong>, atau <strong>NOMOR SOAL</strong> untuk berpindah.</li>
+                <li>Tombol <strong>KIRIM JAWABAN</strong> aktif setelah semua 40 soal selesai dijawab.</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 2: ARENA PERMAINAN (40 SOAL INTERAKTIF)                       -->
+    <!-- ===================================================================== -->
+    <section id="screenGame" class="hidden fade-slide-in">
+      
+      <!-- Header Status Pemain & Progress Bar -->
+      <div class="card-3d p-4 sm:p-5 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 flex items-center justify-center text-2xl shadow-md text-white font-bold">
+              🎒
+            </div>
+            <div>
+              <div id="hudNama" class="font-cartoon text-blue-900 text-lg sm:text-xl leading-tight">Nama Siswa</div>
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-600">
+                <span id="hudKelas" class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-lg">Kelas 4A</span>
+                <span>•</span>
+                <span id="hudTimer" class="text-orange-600">⏱️ 00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="bg-green-100 border-2 border-green-400 px-3.5 py-1.5 rounded-2xl text-center">
+              <div class="text-[11px] font-extrabold text-green-800 uppercase">Terjawab</div>
+              <div class="font-cartoon text-lg sm:text-xl text-green-700">
+                <span id="hudAnsweredCount">0</span> / 40
+              </div>
+            </div>
+            <button onclick="toggleNavModal()" class="btn-3d btn-yellow px-3.5 py-2.5 text-sm sm:text-base">
+              <span>🔢</span>
+              <span>NOMOR SOAL</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar Kemajuan -->
+        <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden p-0.5 border border-slate-300">
+          <div id="progressBar" class="bg-gradient-to-r from-green-400 via-emerald-500 to-teal-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Layout Utama Soal & Panel Navigasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        
+        <!-- Kartu Soal Utama -->
+        <div class="lg:col-span-8 card-3d p-5 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-slate-100">
+            <span class="bg-blue-600 text-white font-cartoon px-4 py-1.5 rounded-xl text-base sm:text-lg shadow-sm">
+              SOAL NOMOR <span id="qNumberDisplay">1</span>
+            </span>
+            <span id="qCategoryBadge" class="bg-amber-100 text-amber-800 font-extrabold px-3 py-1 rounded-xl text-xs sm:text-sm border border-amber-300">
+              Materi Bahasa Indonesia
+            </span>
+          </div>
+
+          <!-- Teks Bacaan / Kutipan (Jika Ada) -->
+          <div id="qPassageBox" class="hidden bg-sky-50 border-l-4 border-blue-500 p-4 rounded-r-2xl mb-4 text-slate-800 text-base sm:text-lg leading-relaxed font-semibold">
+          </div>
+
+          <!-- Pertanyaan -->
+          <div id="qText" class="text-lg sm:text-xl lg:text-2xl font-extrabold text-slate-800 leading-snug mb-6">
+            Memuat pertanyaan...
+          </div>
+
+          <!-- 4 Pilihan Jawaban -->
+          <div id="optionsContainer" class="space-y-3.5">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+
+          <!-- Notifikasi jika belum menjawab saat klik Lanjut -->
+          <div id="unansweredAlert" class="hidden mt-4 bg-amber-100 border-2 border-amber-400 text-amber-900 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center justify-between">
+            <span>💡 Kamu belum memilih jawaban untuk soal ini. Tetap lanjut atau pilih dulu?</span>
+            <button onclick="forceNext()" class="underline font-extrabold text-orange-700 ml-2 whitespace-nowrap">Lanjut Saja →</button>
+          </div>
+
+          <!-- Tombol Navigasi Bawah Soal -->
+          <div class="mt-7 pt-4 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button id="btnPrev" onclick="prevQuestion()" class="btn-3d btn-gray px-5 py-3 text-base sm:text-lg">
+              <span>⬅️</span>
+              <span>SEBELUMNYA</span>
+            </button>
+
+            <button id="btnNext" onclick="nextQuestion()" class="btn-3d btn-blue px-6 py-3 text-base sm:text-lg">
+              <span>SELANJUTNYA</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel Navigasi Cepat Nomor 1-40 & Tombol Kirim (Desktop / Tablet) -->
+        <div class="lg:col-span-4 card-3d p-5">
+          <h3 class="font-cartoon text-blue-900 text-lg mb-3 flex items-center justify-between">
+            <span>🗺️ PETA NOMOR SOAL</span>
+            <span class="text-xs font-sans font-extrabold text-slate-500">Klik nomor</span>
+          </h3>
+
+          <!-- Grid 40 Nomor -->
+          <div id="desktopNumberGrid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 mb-5 max-h-72 overflow-y-auto p-1">
+            <!-- Diisi dinamis -->
+          </div>
+
+          <!-- Legenda Warna -->
+          <div class="flex items-center justify-around text-xs font-extrabold text-slate-600 bg-slate-50 p-2.5 rounded-xl mb-5 border border-slate-200">
+            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Aktif</div>
+            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-green-600 inline-block"></span> Dijawab</div>
+            <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-white border border-slate-400 inline-block"></span> Belum</div>
+          </div>
+
+          <!-- Tombol Kirim Jawaban -->
+          <button id="btnSubmitQuiz" onclick="confirmSubmit()" disabled class="btn-3d btn-orange w-full py-4 text-lg sm:text-xl">
+            <span>📨</span>
+            <span>KIRIM JAWABAN</span>
+          </button>
+          <p id="submitHint" class="text-center text-xs font-bold text-slate-500 mt-2">
+            Selesaikan seluruh 40 soal untuk mengaktifkan tombol kirim.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 3: HASIL AKHIR & RAPOR SKOR                                   -->
+    <!-- ===================================================================== -->
+    <section id="screenResult" class="hidden fade-slide-in">
+      <div class="card-3d p-6 sm:p-10 max-w-3xl mx-auto text-center relative overflow-hidden">
+        
+        <!-- Banner Status Pengiriman Server -->
+        <div id="serverStatusBanner" class="mb-5 px-4 py-3 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-green-100 border-2 border-green-400 text-green-800">
+          <span>✅</span>
+          <span id="serverStatusText">BERHASIL DIKIRIM! Data tersimpan di Google Spreadsheet.</span>
+        </div>
+
+        <div class="text-5xl sm:text-6xl mb-2 animate-bounce">🏆</div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-blue-800">SELAMAT MENYELESAIKAN PETUALANGAN!</h2>
+        <p id="resultMotivation" class="text-base sm:text-lg font-extrabold text-orange-600 mt-1 mb-6">
+          Luar biasa! Kamu hebat sekali dalam pelajaran Bahasa Indonesia!
+        </p>
+
+        <!-- Identitas Siswa -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-6 inline-flex flex-wrap items-center justify-center gap-4 sm:gap-8">
+          <div>
+            <div class="text-xs font-extrabold text-slate-500 uppercase">Nama Siswa</div>
+            <div id="resNama" class="font-cartoon text-xl text-blue-900">-</div>
+          </div>
+          <div class="h-8 w-0.5 bg-sky-200 hidden sm:block"></div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-500 uppercase">Kelas</div>
+            <div id="resKelas" class="font-cartoon text-xl text-blue-900">-</div>
+          </div>
+          <div class="h-8 w-0.5 bg-sky-200 hidden sm:block"></div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-500 uppercase">Waktu</div>
+            <div id="resDurasi" class="font-cartoon text-xl text-orange-600">-</div>
+          </div>
+        </div>
+
+        <!-- Kotak Nilai Besar -->
+        <div class="bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 p-6 rounded-3xl shadow-lg border-4 border-white max-w-sm mx-auto mb-6">
+          <div class="font-cartoon text-amber-950 text-base uppercase tracking-wider">NILAI AKHIR KAMU</div>
+          <div id="resNilai" class="font-cartoon text-6xl sm:text-7xl font-bold text-white drop-shadow-md my-1">100</div>
+          <div id="resPredikat" class="inline-block bg-white text-orange-700 font-cartoon px-5 py-1.5 rounded-full text-lg shadow">
+            Sangat Baik
+          </div>
+        </div>
+
+        <!-- Statistik Rincian -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-slate-500">JUMLAH SOAL</div>
+            <div class="font-cartoon text-2xl text-slate-800">40</div>
+          </div>
+          <div class="bg-green-50 border-2 border-green-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-green-700">JAWABAN BENAR</div>
+            <div id="resBenar" class="font-cartoon text-2xl text-green-700">0</div>
+          </div>
+          <div class="bg-red-50 border-2 border-red-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-red-700">JAWABAN SALAH</div>
+            <div id="resSalah" class="font-cartoon text-2xl text-red-600">0</div>
+          </div>
+          <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-blue-700">PERSENTASE</div>
+            <div id="resPersen" class="font-cartoon text-2xl text-blue-700">0%</div>
+          </div>
+        </div>
+
+        <!-- Tombol Main Lagi -->
+        <button onclick="resetGame()" class="btn-3d btn-green px-8 py-4 text-xl">
+          <span>🔄</span>
+          <span>MAIN LAGI / ULANGI</span>
+        </button>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL NAVIGASI NOMOR SOAL (MOBILE FRIENDLY)                           -->
+  <!-- ===================================================================== -->
+  <div id="modalNav" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="card-3d p-6 w-full max-w-md fade-slide-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-cartoon text-xl text-blue-900">🔢 PILIH NOMOR SOAL</h3>
+        <button onclick="toggleNavModal()" class="w-9 h-9 rounded-full bg-red-100 text-red-600 font-bold text-lg">✕</button>
+      </div>
+      <div id="modalNumberGrid" class="grid grid-cols-5 gap-2.5 max-h-80 overflow-y-auto p-1 mb-4">
+        <!-- Diisi dinamis -->
+      </div>
+      <button onclick="toggleNavModal()" class="btn-3d btn-blue w-full py-3">TUTUP</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI PENGIRIMAN JAWABAN                                   -->
+  <!-- ===================================================================== -->
+  <div id="modalConfirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="card-3d p-6 sm:p-8 w-full max-w-md text-center fade-slide-in">
+      <div class="text-5xl mb-3">📨</div>
+      <h3 class="font-cartoon text-2xl text-blue-900 mb-2">Konfirmasi Pengiriman</h3>
+      <p class="text-base sm:text-lg font-bold text-slate-700 mb-6">
+        "Apakah kamu yakin ingin mengirim seluruh jawaban?"
+      </p>
+      <div class="flex gap-3">
+        <button onclick="closeConfirmModal()" class="btn-3d btn-gray flex-1 py-3.5 text-base">
+          PERIKSA LAGI
+        </button>
+        <button onclick="submitQuizToServer()" class="btn-3d btn-green flex-1 py-3.5 text-base">
+          YA, KIRIM!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OVERLAY LOADING SAAT MENGIRIM KE GOOGLE SPREADSHEET                   -->
+  <!-- ===================================================================== -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-blue-950/75 backdrop-blur-sm z-50 hidden flex flex-col items-center justify-center p-4 text-white text-center">
+    <div class="w-16 h-16 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <h3 class="font-cartoon text-2xl text-amber-300 mb-1">Mengirim Hasil ke Sekolah...</h3>
+    <p class="font-bold text-sm sm:text-base text-blue-100">Mohon tunggu sebentar, jangan tutup halaman ini.</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT LOGIKA GAME, AUDIO SYNTHESIZER, BANK 40 SOAL & APPS SCRIPT     -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * URL WEB APP GOOGLE APPS SCRIPT TUJUAN PENGIRIMAN HASIL
+     */
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxd0eBpiSH_liaegH6FsSB3Uufnl4t8-MUf4i3Cr9QRbVlOdOyx09YxDYPEFn_RkpPj/exec';
+
+    /**
+     * DATABASE 40 SOAL BAHASA INDONESIA KELAS 4 SD (SEMESTER GANJIL)
+     * Nomor 1-25 : Pengembangan dari Soal Pilihan Ganda Asli
+     * Nomor 26-40: Pengembangan dari Soal Isian & Uraian menjadi Pilihan Ganda
+     * Catatan Keamanan: Kunci jawaban tidak disertakan di client, validasi dilakukan di Code.gs
+     */
+    const BANK_SOAL = [
+      {
+        id: 1,
+        kategori: "Tokoh Teks Narasi",
+        pertanyaan: "Tokoh dalam teks narasi yang memiliki sifat baik dan sering menjadi pusat cerita disebut tokoh...",
+        pilihan: ["Protagonis", "Antagonis", "Figuran", "Tambahan"]
+      },
+      {
+        id: 2,
+        kategori: "Kalimat Transitif & Intransitif",
+        pertanyaan: "Aris sedang membaca buku cerita di perpustakaan. Kata kerja \"membaca\" dalam kalimat tersebut termasuk kata kerja...",
+        pilihan: ["Transitif", "Intransitif", "Pasif", "Berimbuhan -ber"]
+      },
+      {
+        id: 3,
+        kategori: "Kalimat Intransitif",
+        pertanyaan: "Kalimat berikut ini yang merupakan contoh kalimat intransitif adalah...",
+        pilihan: [
+          "Adik menangis tersedu-sedu.",
+          "Ibu memasak sayur bayam.",
+          "Murid mengerjakan tugas sekolah.",
+          "Ayah mencuci mobil di depan rumah."
+        ]
+      },
+      {
+        id: 4,
+        kategori: "Tanda Baca & Kalimat Langsung",
+        pertanyaan: "Penulisan tanda baca yang benar untuk kalimat langsung di bawah ini adalah...",
+        pilihan: [
+          "Ibu berkata, \"Jangan lupa belajar hari ini!\"",
+          "Ibu berkata \"Jangan lupa belajar hari ini!\"",
+          "Ibu berkata, \"Jangan lupa belajar hari ini\"!",
+          "Ibu berkata: Jangan lupa belajar hari ini!"
+        ]
+      },
+      {
+        id: 5,
+        kategori: "Memahami Isi Teks Narasi",
+        bacaan: "Dina selalu menyisihkan uang sakunya untuk ditabung. Ketika perlengkapan sekolahnya rusak, Dina dapat membeli yang baru tanpa merepotkan orang tuanya. Teman-temannya pun meniru kebiasaan baik Dina.",
+        pertanyaan: "Pesan moral yang sesuai dengan isi teks narasi di atas adalah...",
+        pilihan: [
+          "Ketekunan dan kejujuran akan membawa keberhasilan.",
+          "Kita harus meminta uang saku lebih banyak kepada orang tua.",
+          "Membeli barang baru lebih penting daripada menabung.",
+          "Menabung hanya dilakukan saat barang kita sudah rusak."
+        ]
+      },
+      {
+        id: 6,
+        kategori: "Imbuhan Awalan me-",
+        pertanyaan: "Kata dasar \"lihat\" jika diberi imbuhan awalan me- akan berubah menjadi...",
+        pilihan: ["Melihat", "Menglihat", "Menlihat", "Memelihat"]
+      },
+      {
+        id: 7,
+        kategori: "Imbuhan Awalan me-",
+        pertanyaan: "Kata dasar \"sapu\" apabila mendapat awalan me- yang tepat adalah...",
+        pilihan: ["Menyapu", "Mensapu", "Memnyapu", "Mengsapu"]
+      },
+      {
+        id: 8,
+        kategori: "Ide Pokok Paragraf",
+        bacaan: "Kebersihan lingkungan sekolah adalah tanggung jawab seluruh warga sekolah. Siswa bertugas piket membersihkan kelas setiap hari. Guru dan penjaga sekolah turut mengawasi serta merawat taman sekolah agar tetap indah.",
+        pertanyaan: "Ide pokok dari paragraf di atas adalah...",
+        pilihan: [
+          "Kebersihan lingkungan sekolah adalah tanggung jawab seluruh warga sekolah.",
+          "Siswa selalu bermain di taman sekolah setiap pagi.",
+          "Penjaga sekolah bertugas membersihkan ruang kelas.",
+          "Taman sekolah harus ditanami banyak bunga."
+        ]
+      },
+      {
+        id: 9,
+        kategori: "Penggunaan Huruf Kapital",
+        pertanyaan: "Penggunaan huruf kapital yang paling tepat terdapat pada kalimat...",
+        pilihan: [
+          "Pada hari Minggu, Rina berlibur ke Kota Bandung.",
+          "Pada hari minggu, rina berlibur ke kota Bandung.",
+          "pada hari Minggu, Rina berlibur ke kota bandung.",
+          "Pada Hari Minggu, Rina Berlibur ke Kota Bandung."
+        ]
+      },
+      {
+        id: 10,
+        kategori: "Kalimat Majemuk Setara",
+        pertanyaan: "Manakah di bawah ini yang merupakan contoh kalimat majemuk setara?",
+        pilihan: [
+          "Ayah membaca koran dan Ibu menyiram tanaman.",
+          "Adik tidur nyenyak di kamar.",
+          "Kakak berangkat ke sekolah pagi-pagi.",
+          "Siti membeli pensil warna di toko buku."
+        ]
+      },
+      {
+        id: 11,
+        kategori: "Homonim",
+        pertanyaan: "Pasangan kata berhomonim beserta artinya yang benar berikut ini adalah...",
+        pilihan: [
+          "Bisa (racun ular) dan bisa (dapat melakukan sesuatu)",
+          "Apel (buah) dan apel (upacara) yang tulisannya berbeda",
+          "Buku (tulang) dan batu (benda keras)",
+          "Makan (mengunyah) dan minum (meneguk air)"
+        ]
+      },
+      {
+        id: 12,
+        kategori: "Kata Hubung (Konjungsi)",
+        pertanyaan: "Budi ingin membeli tas sekolah baru, ... uang tabungannya belum cukup. Kata hubung yang tepat untuk melengkapi kalimat tersebut adalah...",
+        pilihan: ["Tetapi", "Dan", "Atau", "Karena"]
+      },
+      {
+        id: 13,
+        kategori: "Rambu Lalu Lintas",
+        pertanyaan: "Rambu lalu lintas berbentuk lingkaran dengan latar biru, garis tepi merah, dan huruf 'P' dicoret memiliki arti...",
+        pilihan: [
+          "Dilarang parkir di area tersebut",
+          "Tempat khusus parkir kendaraan",
+          "Dilarang berhenti sementara",
+          "Jalan satu arah untuk mobil"
+        ]
+      },
+      {
+        id: 14,
+        kategori: "Paragraf Argumentasi",
+        pertanyaan: "Kalimat berikut yang tepat digunakan dalam paragraf argumentasi adalah...",
+        pilihan: [
+          "Membiasakan sarapan pagi sangat penting karena dapat meningkatkan konsentrasi belajar siswa.",
+          "Kucing peliharaanku memiliki bulu putih yang sangat lembut dan ekor panjang.",
+          "Pada zaman dahulu, hiduplah seorang raja yang bijaksana di sebuah negeri.",
+          "Siapkan dua lembar roti tawar, lalu oleskan selai cokelat di atasnya."
+        ]
+      },
+      {
+        id: 15,
+        kategori: "Teks Deskripsi",
+        pertanyaan: "Tujuan utama dari penulisan teks deskripsi adalah...",
+        pilihan: [
+          "Menggambarkan suatu objek secara rinci sehingga pembaca seolah-olah melihat dan merasakannya.",
+          "Menceritakan urutan peristiwa sejarah dari masa ke masa.",
+          "Menjelaskan langkah-langkah membuat kerajinan tangan.",
+          "Meyakinkan pembaca untuk membeli suatu produk iklan."
+        ]
+      },
+      {
+        id: 16,
+        kategori: "Imbuhan ber-",
+        pertanyaan: "Setiap pagi, Andi ... mengelilingi lapangan untuk menjaga kebugaran tubuh. Kata berimbuhan ber- yang tepat adalah...",
+        pilihan: ["Berlari", "Belari", "Berlarian", "Beralari"]
+      },
+      {
+        id: 17,
+        kategori: "Opini atau Pendapat",
+        pertanyaan: "Kalimat yang berisi opini atau pendapat pribadi adalah...",
+        pilihan: [
+          "Menurut saya, perpustakaan sekolah sebaiknya ditambah koleksi buku ceritanya.",
+          "Indonesia memproklamasikan kemerdekaannya pada tanggal 17 Agustus 1945.",
+          "Matahari terbit dari sebelah timur dan terbenam di sebelah barat.",
+          "Satu minggu terdiri atas tujuh hari."
+        ]
+      },
+      {
+        id: 18,
+        kategori: "Struktur Kalimat S-P-O",
+        pertanyaan: "Analisis pola kalimat S-P-O (Subjek - Predikat - Objek) yang benar adalah...",
+        pilihan: [
+          "Adik (S) - menendang (P) - bola (O)",
+          "Menendang (S) - adik (P) - bola (O)",
+          "Bola (S) - adik (P) - menendang (O)",
+          "Adik (S) - bola (P) - menendang (O)"
+        ]
+      },
+      {
+        id: 19,
+        kategori: "Penggunaan Tanda Titik",
+        pertanyaan: "Penggunaan tanda titik (.) yang benar terdapat pada kalimat...",
+        pilihan: [
+          "Sinta membeli buku tulis di toko koperasi.",
+          "Siapa nama guru Bahasa Indonesia kelas 4.",
+          "Wah, indah sekali pemandangan gunung ini.",
+          "Tolong ambilkan sapu di sudut kelas."
+        ]
+      },
+      {
+        id: 20,
+        kategori: "Hubungan Pertentangan",
+        pertanyaan: "Kalimat berikut yang menunjukkan hubungan pertentangan adalah...",
+        pilihan: [
+          "Nando ingin ikut bermain bola, tetapi kakinya sedang terkilir.",
+          "Lani rajin belajar sehingga ia mendapat peringkat pertama.",
+          "Ibu pergi ke pasar untuk membeli sayur dan buah-buahan.",
+          "Setelah selesai makan, Edo segera mencuci piringnya."
+        ]
+      },
+      {
+        id: 21,
+        kategori: "Makna Kata Berdasarkan Konteks",
+        pertanyaan: "Para penumpang menunggu kedatangan bus di halte. Makna kata \"bus\" dalam kalimat tersebut adalah...",
+        pilihan: [
+          "Alat transportasi umum",
+          "Tempat pemberhentian kereta",
+          "Petugas pengatur lalu lintas",
+          "Jalan raya bebas hambatan"
+        ]
+      },
+      {
+        id: 22,
+        kategori: "Lampu Lalu Lintas",
+        pertanyaan: "Ketika lampu lalu lintas menyala berwarna merah, tindakan yang harus dilakukan pengendara adalah...",
+        pilihan: [
+          "Pengendara harus berhenti di belakang garis marka jalan.",
+          "Pengendara boleh langsung melaju dengan kecepatan tinggi.",
+          "Pengendara harus membunyikan klakson berulang kali.",
+          "Pengendara diperbolehkan berbelok ke kanan secara langsung."
+        ]
+      },
+      {
+        id: 23,
+        kategori: "Menyusun Paragraf Deskripsi",
+        pertanyaan: "Susunan paragraf deskripsi yang padu dan runtut tentang taman sekolah adalah...",
+        pilihan: [
+          "Taman sekolahku sangat asri. Di tengah taman terdapat kolam ikan kecil dengan air yang jernih. Di sekeliling kolam tumbuh bunga mawar dan melati yang harum.",
+          "Bunga mawar sangat harum. Taman sekolahku sangat asri. Di tengah taman ada ikan.",
+          "Di sekeliling kolam ada melati. Ikan berenang di air. Taman sekolahku asri.",
+          "Taman sekolahku sangat asri. Kemarin kami upacara bendera. Besok hari Minggu libur."
+        ]
+      },
+      {
+        id: 24,
+        kategori: "Tokoh Antagonis",
+        pertanyaan: "Tokoh dalam cerita fiksi yang bersifat jahat dan sering menentang tokoh utama disebut tokoh...",
+        pilihan: ["Antagonis", "Protagonis", "Tritagonis", "Narator"]
+      },
+      {
+        id: 25,
+        kategori: "Ciri Kalimat Transitif",
+        pertanyaan: "Ciri utama dari kalimat aktif transitif adalah...",
+        pilihan: [
+          "Membutuhkan objek untuk melengkapi maknanya",
+          "Tidak memiliki subjek di awal kalimat",
+          "Selalu diakhiri dengan tanda tanya",
+          "Tidak memerlukan objek sama sekali"
+        ]
+      },
+      {
+        id: 26,
+        kategori: "Pengertian Kalimat Intransitif",
+        pertanyaan: "Kalimat intransitif adalah kalimat yang predikatnya berupa kata kerja yang...",
+        pilihan: [
+          "Tidak memerlukan objek di belakang kata kerjanya",
+          "Wajib diikuti oleh dua buah objek sekaligus",
+          "Selalu diawali dengan kata depan 'di'",
+          "Hanya digunakan dalam percakapan telepon"
+        ]
+      },
+      {
+        id: 27,
+        kategori: "Tanda Baca Kalimat Langsung",
+        pertanyaan: "Untuk mengapit petikan langsung yang berasal dari pembicaraan seseorang dalam sebuah teks, kita menggunakan...",
+        pilihan: [
+          "Tanda petik dua (\"...\")",
+          "Tanda kurung ((...))",
+          "Tanda garis miring (/)",
+          "Tanda hubung (-)"
+        ]
+      },
+      {
+        id: 28,
+        kategori: "Imbuhan Awalan me-",
+        pertanyaan: "Jika kata dasar \"sayang\" diberi imbuhan awalan me-, bentuk kata berimbuhan yang benar adalah...",
+        pilihan: ["Menyayangi", "Mensayangi", "Mengsayangi", "Mesayangi"]
+      },
+      {
+        id: 29,
+        kategori: "Gagasan Pokok Paragraf",
+        pertanyaan: "Gagasan pokok atau ide utama dalam sebuah paragraf biasanya terdapat di dalam...",
+        pilihan: ["Kalimat utama", "Kalimat penjelas", "Judul buku", "Daftar pustaka"]
+      },
+      {
+        id: 30,
+        kategori: "Huruf Kapital Nama Geografi",
+        pertanyaan: "Penulisan huruf kapital untuk nama diri dan nama tempat geografis yang benar adalah...",
+        pilihan: [
+          "Pak Budi pergi ke Pulau Bali bersama keluarganya.",
+          "Pak budi pergi ke pulau Bali bersama keluarganya.",
+          "Pak Budi pergi ke pulau bali bersama keluarganya.",
+          "pak Budi pergi ke Pulau bali bersama keluarganya."
+        ]
+      },
+      {
+        id: 31,
+        kategori: "Kalimat Majemuk Setara",
+        pertanyaan: "Dua kalimat tunggal dapat digabungkan menjadi kalimat majemuk setara menggunakan...",
+        pilihan: [
+          "Kata penghubung atau konjungsi",
+          "Tanda seru di tengah kalimat",
+          "Huruf kapital di setiap kata",
+          "Angka romawi di awal kalimat"
+        ]
+      },
+      {
+        id: 32,
+        kategori: "Pengertian Homonim",
+        pertanyaan: "Dalam pelajaran Bahasa Indonesia, yang dimaksud dengan homonim adalah...",
+        pilihan: [
+          "Kata yang sama lafal dan ejaannya, tetapi berbeda maknanya",
+          "Kata yang memiliki arti berlawanan satu sama lain",
+          "Kata yang berasal dari penyerapan bahasa daerah",
+          "Kata yang digunakan untuk menanyakan tempat"
+        ]
+      },
+      {
+        id: 33,
+        kategori: "Kata Hubung Pertentangan",
+        pertanyaan: "Bukan Riko yang memecahkan vas bunga itu, ... adiknya yang masih kecil. Kata hubung yang tepat adalah...",
+        pilihan: ["Melainkan", "Sehingga", "Supaya", "Serta"]
+      },
+      {
+        id: 34,
+        kategori: "Arti Rambu Lalu Lintas",
+        pertanyaan: "Rambu lalu lintas bergambar huruf 'S' yang dicoret dengan garis merah memiliki arti...",
+        pilihan: [
+          "Dilarang berhenti",
+          "Dilarang belok kiri",
+          "Jalan berkelok-kelok",
+          "Hati-hati banyak anak sekolah"
+        ]
+      },
+      {
+        id: 35,
+        kategori: "Ciri Paragraf Argumentasi",
+        pertanyaan: "Isi utama dari sebuah paragraf argumentasi adalah...",
+        pilihan: [
+          "Pendapat atau alasan yang didukung oleh bukti dan fakta",
+          "Khayalan penulis tentang dunia peri dan raksasa",
+          "Daftar alat dan bahan untuk memasak kue",
+          "Percakapan lucu antara dua tokoh hewan"
+        ]
+      },
+      {
+        id: 36,
+        kategori: "Ciri Teks Deskripsi",
+        pertanyaan: "Teks deskripsi menggambarkan ciri-ciri fisik suatu objek secara detail dengan melibatkan kesan...",
+        pilihan: ["Pancaindra", "Perhitungan matematika", "Ramalan cuaca", "Silsilah keluarga"]
+      },
+      {
+        id: 37,
+        kategori: "Imbuhan ber- Khusus",
+        pertanyaan: "Kata dasar \"kerja\" apabila diberi imbuhan awalan ber- mengalami peluluhan bunyi 'r' menjadi...",
+        pilihan: ["Bekerja", "Berkerja", "Belkerja", "Bekekerja"]
+      },
+      {
+        id: 38,
+        kategori: "Membedakan Fakta & Opini",
+        pertanyaan: "Pernyataan yang kebenarannya belum tentu sama bagi setiap orang karena berupa tanggapan pribadi disebut...",
+        pilihan: [
+          "Opini atau pendapat",
+          "Fakta sejarah",
+          "Berita utama",
+          "Pengumuman resmi"
+        ]
+      },
+      {
+        id: 39,
+        kategori: "Unsur Kalimat S-P-O",
+        pertanyaan: "Dalam kalimat \"Kakak menyiram bunga mawar\", kata \"Kakak\" menduduki fungsi sebagai...",
+        pilihan: ["Subjek (S)", "Predikat (P)", "Objek (O)", "Keterangan (K)"]
+      },
+      {
+        id: 40,
+        kategori: "Arti Lampu Kuning Lalu Lintas",
+        pertanyaan: "Saat lampu lalu lintas menyala warna kuning, pengendara kendaraan bermotor harus...",
+        pilihan: [
+          "Bersiap-siap untuk berhenti karena lampu merah akan segera menyala",
+          "Mempercepat laju kendaraan agar tidak tertinggal",
+          "Mematikan mesin kendaraan di tengah persimpangan",
+          "Memutar balik kendaraan tanpa melihat spion"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let gameState = {
+      nama: '',
+      kelas: '',
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      startTime: null,
+      timerInterval: null,
+      elapsedSeconds: 0,
+      soundEnabled: true,
+      isSubmitting: false
+    };
+
+    // =========================================================================
+    // WEB AUDIO API (EFEK SUARA TANPA FILE EKSTERNAL AGAR CEPAT & ANTI GAGAL)
+    // =========================================================================
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0) {
+      if (!gameState.soundEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playClickSound() {
+      playTone(523.25, 'sine', 0.12, 0);
+      playTone(659.25, 'sine', 0.15, 0.06);
+    }
+
+    function playNavSound() {
+      playTone(440, 'triangle', 0.1, 0);
+    }
+
+    function playStartSound() {
+      playTone(392.00, 'triangle', 0.15, 0);
+      playTone(523.25, 'triangle', 0.15, 0.12);
+      playTone(659.25, 'triangle', 0.15, 0.24);
+      playTone(783.99, 'triangle', 0.30, 0.36);
+    }
+
+    function playVictorySound() {
+      const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+      const times = [0, 0.14, 0.28, 0.42, 0.62, 0.78];
+      notes.forEach((n, i) => playTone(n, 'triangle', 0.25, times[i]));
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('soundIcon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = gameState.soundEnabled ? 'Suara Aktif' : 'Suara Mati';
+      if (gameState.soundEnabled) playNavSound();
+    }
+
+    // =========================================================================
+    // FULLSCREEN TOGGLE
+    // =========================================================================
+    function toggleFullscreen() {
+      playNavSound();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // =========================================================================
+    // ALGORITMA PENGACAKAN (FISHER-YATES SHUFFLE)
+    // =========================================================================
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // MULAI PERMAINAN
+    // =========================================================================
+    function startGame() {
+      const namaInput = document.getElementById('inputNama').value.trim();
+      const kelasInput = document.getElementById('selectKelas').value;
+      const errBox = document.getElementById('welcomeError');
+      const errText = document.getElementById('welcomeErrorText');
+
+      if (!namaInput || namaInput.length < 2) {
+        errText.textContent = 'Silakan ketik Nama Lengkap kamu terlebih dahulu ya!';
+        errBox.classList.remove('hidden');
+        document.getElementById('inputNama').focus();
+        return;
+      }
+
+      if (!kelasInput) {
+        errText.textContent = 'Silakan pilih Kelas kamu (4A, 4B, 4C, atau Lainnya)!';
+        errBox.classList.remove('hidden');
+        document.getElementById('selectKelas').focus();
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      playStartSound();
+
+      const shuffledQuestions = shuffleArray(BANK_SOAL).map(q => ({
+        ...q,
+        shuffledOptions: shuffleArray(q.pilihan)
+      }));
+
+      gameState.nama = namaInput;
+      gameState.kelas = kelasInput;
+      gameState.questions = shuffledQuestions;
+      gameState.currentIndex = 0;
+      gameState.answers = {};
+      gameState.elapsedSeconds = 0;
+      gameState.isSubmitting = false;
+
+      document.getElementById('hudNama').textContent = gameState.nama;
+      document.getElementById('hudKelas').textContent = 'Kelas ' + gameState.kelas;
+
+      startTimer();
+
+      document.getElementById('screenWelcome').classList.add('hidden');
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenGame').classList.remove('hidden');
+
+      renderNumberGrids();
+      renderQuestion();
+      updateProgress();
+    }
+
+    // =========================================================================
+    // TIMER PENGERJAAN
+    // =========================================================================
+    function startTimer() {
+      if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+      gameState.timerInterval = setInterval(() => {
+        gameState.elapsedSeconds++;
+        const mins = String(Math.floor(gameState.elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(gameState.elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('hudTimer').textContent = `⏱️ ${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function formatDurationText(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m} menit ${s} detik`;
+    }
+
+    // =========================================================================
+    // RENDER SOAL & PILIHAN JAWABAN
+    // =========================================================================
+    function renderQuestion() {
+      const q = gameState.questions[gameState.currentIndex];
+      const displayNum = gameState.currentIndex + 1;
+
+      document.getElementById('qNumberDisplay').textContent = displayNum;
+      document.getElementById('qCategoryBadge').textContent = q.kategori;
+      document.getElementById('qText').textContent = q.pertanyaan;
+      document.getElementById('unansweredAlert').classList.add('hidden');
+
+      const passageBox = document.getElementById('qPassageBox');
+      if (q.bacaan) {
+        passageBox.textContent = `"${q.bacaan}"`;
+        passageBox.classList.remove('hidden');
+      } else {
+        passageBox.classList.add('hidden');
+      }
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      const labels = ['A', 'B', 'C', 'D'];
+      const savedAnswer = gameState.answers[q.id];
+
+      q.shuffledOptions.forEach((optText, idx) => {
+        const isSelected = (savedAnswer === optText);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card ${isSelected ? 'selected' : ''}`;
+        btn.onclick = () => selectAnswer(q.id, optText);
+
+        btn.innerHTML = `
+          <span class="option-badge">${labels[idx]}</span>
+          <span class="text-base sm:text-lg font-bold text-slate-800 leading-snug">${optText}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      document.getElementById('btnPrev').disabled = (gameState.currentIndex === 0);
+      
+      const btnNext = document.getElementById('btnNext');
+      if (gameState.currentIndex === 39) {
+        btnNext.innerHTML = `<span>SELESAI MENINJAU</span><span>✅</span>`;
+      } else {
+        btnNext.innerHTML = `<span>SELANJUTNYA</span><span>➡️</span>`;
+      }
+
+      highlightActiveNumberPill();
+    }
+
+    function selectAnswer(questionId, answerText) {
+      playClickSound();
+      gameState.answers[questionId] = answerText;
+      document.getElementById('unansweredAlert').classList.add('hidden');
+      renderQuestion();
+      updateProgress();
+      renderNumberGrids();
+    }
+
+    // =========================================================================
+    // NAVIGASI SOAL
+    // =========================================================================
+    function prevQuestion() {
+      if (gameState.currentIndex > 0) {
+        playNavSound();
+        gameState.currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const currentQ = gameState.questions[gameState.currentIndex];
+      if (!gameState.answers[currentQ.id]) {
+        playNavSound();
+        document.getElementById('unansweredAlert').classList.remove('hidden');
+        return;
+      }
+
+      forceNext();
+    }
+
+    function forceNext() {
+      playNavSound();
+      document.getElementById('unansweredAlert').classList.add('hidden');
+      if (gameState.currentIndex < 39) {
+        gameState.currentIndex++;
+        renderQuestion();
+      } else {
+        const answeredCount = Object.keys(gameState.answers).length;
+        if (answeredCount === 40) {
+          confirmSubmit();
+        } else {
+          toggleNavModal();
+        }
+      }
+    }
+
+    function jumpToQuestion(index) {
+      playNavSound();
+      gameState.currentIndex = index;
+      renderQuestion();
+      document.getElementById('modalNav').classList.add('hidden');
+    }
+
+    function toggleNavModal() {
+      playNavSound();
+      const modal = document.getElementById('modalNav');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        renderNumberGrids();
+      }
+    }
+
+    // =========================================================================
+    // UPDATE PROGRESS BAR & GRID NOMOR 1-40
+    // =========================================================================
+    function updateProgress() {
+      const answeredCount = Object.keys(gameState.answers).length;
+      const percent = (answeredCount / 40) * 100;
+
+      document.getElementById('hudAnsweredCount').textContent = answeredCount;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+
+      const btnSubmit = document.getElementById('btnSubmitQuiz');
+      const submitHint = document.getElementById('submitHint');
+
+      if (answeredCount === 40) {
+        btnSubmit.disabled = false;
+        submitHint.textContent = '🎉 Semua 40 soal sudah dijawab! Klik KIRIM JAWABAN.';
+        submitHint.classList.replace('text-slate-500', 'text-green-700');
+      } else {
+        btnSubmit.disabled = true;
+        submitHint.textContent = `Sisa ${40 - answeredCount} soal lagi belum dijawab.`;
+        submitHint.classList.replace('text-green-700', 'text-slate-500');
+      }
+    }
+
+    function renderNumberGrids() {
+      const desktopGrid = document.getElementById('desktopNumberGrid');
+      const modalGrid = document.getElementById('modalNumberGrid');
+      desktopGrid.innerHTML = '';
+      modalGrid.innerHTML = '';
+
+      gameState.questions.forEach((q, idx) => {
+        const isAnswered = Boolean(gameState.answers[q.id]);
+        const isActive = (idx === gameState.currentIndex);
+
+        const createPill = () => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = idx + 1;
+          btn.className = `num-pill ${isAnswered ? 'answered' : ''} ${isActive ? 'active' : ''}`;
+          btn.onclick = () => jumpToQuestion(idx);
+          return btn;
+        };
+
+        desktopGrid.appendChild(createPill());
+        modalGrid.appendChild(createPill());
+      });
+    }
+
+    function highlightActiveNumberPill() {
+      renderNumberGrids();
+    }
+
+    // =========================================================================
+    // KONFIRMASI & PENGIRIMAN HASIL KE GOOGLE APPS SCRIPT
+    // =========================================================================
+    function confirmSubmit() {
+      const answeredCount = Object.keys(gameState.answers).length;
+      if (answeredCount < 40) {
+        alert(`Masih ada ${40 - answeredCount} soal yang belum kamu jawab. Silakan lengkapi dulu ya!`);
+        return;
+      }
+      playNavSound();
+      document.getElementById('modalConfirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      playNavSound();
+      document.getElementById('modalConfirm').classList.add('hidden');
+    }
+
+    async function submitQuizToServer() {
+      if (gameState.isSubmitting) return;
+      gameState.isSubmitting = true;
+
+      closeConfirmModal();
+      clearInterval(gameState.timerInterval);
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      const payload = {
+        nama: gameState.nama,
+        kelas: gameState.kelas,
+        durasi: formatDurationText(gameState.elapsedSeconds),
+        jawaban: gameState.answers
+      };
+
+      // 1. Jika dijalankan langsung di dalam container Google Apps Script
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleServerSuccess)
+          .withFailureHandler(handleServerError)
+          .submitResult(payload);
+        return;
+      }
+
+      // 2. Jika dijalankan di luar iframe Apps Script (misalnya dibuka langsung atau dihosting di luar),
+      // kirim langsung melalui HTTP POST ke WEB_APP_URL
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error('Server merespons dengan status HTTP ' + response.status);
+        }
+
+        const data = await response.json();
+        handleServerSuccess(data);
+      } catch (error) {
+        handleServerError(error);
+      }
+    }
+
+    function handleServerSuccess(response) {
+      gameState.isSubmitting = false;
+      document.getElementById('loadingOverlay').classList.add('hidden');
+
+      if (response && response.success) {
+        playVictorySound();
+        triggerConfetti();
+
+        const res = response.result;
+        showResultScreen(res, true, response.message);
+      } else {
+        const msg = (response && response.message) ? response.message : 'Terjadi kesalahan saat menyimpan data.';
+        alert('❌ ' + msg);
+      }
+    }
+
+    function handleServerError(error) {
+      gameState.isSubmitting = false;
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      alert('⚠️ Gagal terhubung ke server Google Spreadsheet: ' + error.message + '\nSilakan periksa koneksi internetmu dan klik KIRIM JAWABAN kembali.');
+    }
+
+    function showResultScreen(res, isSaved, statusMessage) {
+      document.getElementById('screenGame').classList.add('hidden');
+      document.getElementById('screenResult').classList.remove('hidden');
+
+      const banner = document.getElementById('serverStatusBanner');
+      const statusText = document.getElementById('serverStatusText');
+      if (isSaved) {
+        banner.className = 'mb-5 px-4 py-3 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-green-100 border-2 border-green-400 text-green-800';
+        statusText.textContent = statusMessage;
+      } else {
+        banner.className = 'mb-5 px-4 py-3 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 bg-red-100 border-2 border-red-400 text-red-800';
+        statusText.textContent = statusMessage;
+      }
+
+      document.getElementById('resNama').textContent = res.nama;
+      document.getElementById('resKelas').textContent = 'Kelas ' + res.kelas;
+      document.getElementById('resDurasi').textContent = res.durasi;
+      document.getElementById('resNilai').textContent = res.nilai;
+      document.getElementById('resPredikat').textContent = res.predikat;
+      document.getElementById('resBenar').textContent = res.benar;
+      document.getElementById('resSalah').textContent = res.salah;
+      document.getElementById('resPersen').textContent = res.persentase;
+
+      const motEl = document.getElementById('resultMotivation');
+      if (res.nilai >= 90) {
+        motEl.textContent = '🌟 LUAR BIASA! Kamu adalah Bintang Literasi SDN Pakuhaji I. Pertahankan prestasimu!';
+      } else if (res.nilai >= 80) {
+        motEl.textContent = '👏 HEBAT SEKALI! Pemahaman Bahasa Indonesiamu sudah baik. Teruslah membaca buku!';
+      } else if (res.nilai >= 70) {
+        motEl.textContent = '👍 CUKUP BAIK! Ayo berlatih membaca dan memahami teks lebih teliti lagi agar nilaimu makin tinggi!';
+      } else {
+        motEl.textContent = '💪 TETAP SEMANGAT! Jangan menyerah, yuk ulangi petualangan ini dan pelajari materinya kembali!';
+      }
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    function resetGame() {
+      playNavSound();
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenWelcome').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
